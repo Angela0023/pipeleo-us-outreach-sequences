@@ -25,7 +25,7 @@
             U.S. B2B Cold Outreach Playbook
           </h1>
           <p class="text-sm text-[var(--muted-foreground,#475569)] max-w-2xl">
-            Four finalized 3-step sequences built around fresh live-source prospecting, verifiable proof of fit, pre-send email testing, and live dashboard visibility.
+            Six finalized 3-step sequences built around fresh live-source prospecting, verifiable proof of fit, pre-send email testing, and live dashboard visibility.
           </p>
         </div>
 
@@ -407,6 +407,150 @@ If you'd ever like to see the 5-account one-pager or explore a live demo dashboa
 {{sender_first_name}}`
             }
           ]
+        },
+        {
+          id: 'var5',
+          tabLabel: 'Var 5: Referral Ask',
+          shortName: 'Variation 5',
+          title: 'Referral Ask ("Point Me to the Right Person")',
+          angle: 'Referral Ask ("Point Me to the Right Person")',
+          bestFor: 'Contacts who may not own business development. Email 1 only asks to be pointed to the right person, then the follow-ups add Pipeleo context and the one-pager offer.',
+          bestFitShort: 'Contacts who may not own business development or client acquisition',
+          onePagerPlacement: 'Follow-Up 1 (Day 4) & Follow-Up 2 (Day 11)',
+          mergeVars: ['{{first_name}}', '{{company_name}}'],
+          emails: [
+            {
+              step: 'Email 1',
+              day: 'Day 1',
+              tag: 'Referral Ask',
+              isOnePager: false,
+              subject: '{{first_name}} - quick question',
+              body: `Hi {{first_name}},
+
+I'm reaching out to see if you could help me connect with the person responsible for business development or client acquisition at {{company_name}}.
+
+I'd appreciate your help in pointing me to the right person.
+
+Thank you for your time!
+
+Best,
+Chris Lundgren
+Founder, Pipeleo`
+            },
+            {
+              step: 'Follow-Up 1',
+              day: 'Day 4',
+              tag: 'Context + One-Pager Offer',
+              isOnePager: true,
+              subject: 'Re: {{first_name}} - quick question',
+              body: `Hi {{first_name}},
+
+I wanted to follow up on my previous message and provide a bit more context.
+
+At Pipeleo, we help B2B companies build a steadier pipeline by identifying and engaging potential clients that fit their ideal customer profile.
+
+We source every target company from scratch, verify every email address before sending, and give your team full visibility over the outreach through a live dashboard.
+
+To give you a better idea of how this could work for {{company_name}}, we could put together a short one-pager with five vetted potential customer accounts, including proof of why each company fits.
+
+Would it make sense to share this with you or someone else on your team?
+
+Best,
+Chris Lundgren
+Founder, Pipeleo`
+            },
+            {
+              step: 'Follow-Up 2',
+              day: 'Day 11',
+              tag: 'One-Pager Reminder + Teammate Handoff',
+              isOnePager: true,
+              subject: 'Re: {{first_name}} - quick question',
+              body: `Hi {{first_name}},
+
+Following up on my previous message about the one-pager.
+
+We can include five vetted companies we'd target for {{company_name}}, the supporting source proof for each, and a preview of the live dashboard so you can look through everything on your own time.
+
+Just reply "yes" and I'll send it over.
+
+If someone else at {{company_name}} is responsible for business development or client acquisition, I'd be happy to share it with them instead.
+
+Thank you for your time.
+
+Best,
+Chris Lundgren
+Founder, Pipeleo`
+            }
+          ]
+        },
+        {
+          id: 'var6',
+          tabLabel: 'Var 6: Discovery Question',
+          shortName: 'Variation 6',
+          title: 'Discovery Question + Spintax Follow-Ups',
+          angle: 'Discovery Question + Spintax Follow-Ups',
+          bestFor: 'B2B service firms. Opens by asking how clients find them today, then follows up with the 5-company one-pager and a dashboard preview. Follow-ups use spintax so each send reads slightly differently.',
+          bestFitShort: 'B2B service firms; opens with how clients find them today',
+          onePagerPlacement: 'Follow-Up 1 (Day 4) & Follow-Up 2 (Day 11)',
+          mergeVars: ['{{first_name}}', '{{company_name}}'],
+          emails: [
+            {
+              step: 'Email 1',
+              day: 'Day 1',
+              tag: 'Discovery Question',
+              isOnePager: false,
+              subject: '{{first_name}} - quick question',
+              body: `Hey {{first_name}},
+
+Noticed you work with B2B clients. Curious whether potential clients typically find you, or whether you have a structured way of reaching them.
+
+At Pipeleo, we build outbound systems for B2B companies that want a predictable way to reach their ideal customers without hiring an SDR team.
+
+We source every target company from scratch with proof of why it fits, verify every email address before sending, and give you full visibility over the outreach through a live dashboard. Your team steps in when someone replies with interest.
+
+Would you be available for a chat this or next week to see if this could make sense for {{company_name}}?
+
+Best,
+Chris Lundgren
+Founder, Pipeleo`
+            },
+            {
+              step: 'Follow-Up 1',
+              day: 'Day 4',
+              tag: 'One-Pager Offer (Spintax)',
+              isOnePager: true,
+              subject: 'Re: {{first_name}} - quick question',
+              body: `{Hi|Hey|Hello} {{first_name}},
+
+{Just following up on my last email.|Following up on my previous message.|Quick follow-up on my previous note.}
+
+{Rather than explaining everything over email|To give you a better idea of how Pipeleo works|To make things a bit more concrete}, we could put together a short one-pager with five vetted companies we'd target for {{company_name}}, including proof of why each company fits your ideal customer profile.
+
+{Want me to send it over?|Would that be useful to you?|Would you be interested in taking a look?}
+
+{Best,|Regards,|Cheers,}
+Chris
+Founder, Pipeleo`
+            },
+            {
+              step: 'Follow-Up 2',
+              day: 'Day 11',
+              tag: 'One-Pager + Dashboard Preview (Spintax)',
+              isOnePager: true,
+              subject: 'Re: {{first_name}} - quick question',
+              body: `{{first_name}},
+
+{Quick follow-up on the one-pager I mentioned.|Following up on the sample accounts I offered to share.|Just wanted to revisit my previous note.}
+
+Along with the five vetted companies we'd target for {{company_name}}, we can include a preview of the live dashboard so you can see how we source, verify, and manage each account.
+
+{Just reply "yes" and I'll send it over.|I'd be happy to send it over.|Let me know if you'd like me to share it.}
+
+{Best,|Regards,|Cheers,}
+Chris
+Founder, Pipeleo`
+            }
+          ]
         }
       ];
 
@@ -455,6 +599,8 @@ If you'd ever like to see the 5-account one-pager or explore a live demo dashboa
         { id: 'var2', label: 'Var 2: Zero Time Sink' },
         { id: 'var3', label: 'Var 3: Custom Trigger' },
         { id: 'var4', label: 'Var 4: Founder Niche Bridge' },
+        { id: 'var5', label: 'Var 5: Referral Ask' },
+        { id: 'var6', label: 'Var 6: Discovery Question' },
         { id: 'checklist', label: 'Launch Checklist' }
       ];
 
