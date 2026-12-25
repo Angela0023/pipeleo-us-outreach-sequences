@@ -17,7 +17,7 @@
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary,#2563eb)] text-[var(--primary-foreground,#ffffff)]">
               Pipeleo · U.S. Market
             </span>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--content,#f1f5f9)] text-[var(--muted-foreground,#475569)] border border-[var(--border,#e2e8f0)]">
+            <span id="cadence-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--content,#f1f5f9)] text-[var(--muted-foreground,#475569)] border border-[var(--border,#e2e8f0)]">
               Cadence: Day 1 → Day 4 → Day 9
             </span>
           </div>
@@ -44,7 +44,7 @@
       </div>
 
       <!-- Rules Strip -->
-      <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--border,#e2e8f0)]">
+      <div id="rules-strip" class="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--border,#e2e8f0)]">
         <span class="text-xs font-semibold text-[var(--muted-foreground,#475569)] mr-1">Enforced Rules:</span>
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--content,#f1f5f9)] text-[var(--success,#059669)] border border-[var(--border,#e2e8f0)]">
           ✓ Zero Pricing Mentioned
@@ -115,11 +115,33 @@
             <input id="input-target-plural" type="text" class="w-full px-3 py-1.5 rounded-lg text-sm bg-[var(--content,#f1f5f9)] text-[var(--foreground,#0f172a)] border border-[var(--border,#e2e8f0)] focus:outline-none focus:border-[var(--primary,#2563eb)]" />
           </label>
         </div>
+        <div id="preview-label-controls" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-3 pt-1">
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground,#475569)] font-mono">{{job_title}} <span class="font-sans">(this label)</span></span>
+            <input id="input-job-title" type="text" class="w-full px-3 py-1.5 rounded-lg text-sm bg-[var(--content,#f1f5f9)] text-[var(--foreground,#0f172a)] border border-[var(--border,#e2e8f0)] focus:outline-none focus:border-[var(--primary,#2563eb)]" />
+          </label>
+          <label class="block space-y-1 lg:col-span-2">
+            <span class="text-xs font-medium text-[var(--muted-foreground,#475569)] font-mono">{{personal_line}} <span class="font-sans">(this label)</span></span>
+            <input id="input-personal-line" type="text" class="w-full px-3 py-1.5 rounded-lg text-sm bg-[var(--content,#f1f5f9)] text-[var(--foreground,#0f172a)] border border-[var(--border,#e2e8f0)] focus:outline-none focus:border-[var(--primary,#2563eb)]" />
+          </label>
+        </div>
       </div>
     </header>
 
     <!-- Tab Navigation -->
-    <nav class="flex flex-wrap gap-2" aria-label="Sequence navigation" id="tab-bar"></nav>
+    <div class="space-y-2">
+      <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground,#475569)]">3-Step Sequences</div>
+      <nav class="flex flex-wrap gap-2" aria-label="Sequence navigation" id="tab-bar"></nav>
+    </div>
+
+    <!-- Label Template Navigation (separate from the 3-step sequences) -->
+    <section class="bg-[var(--card,#ffffff)] border border-[var(--card-border,#e2e8f0)] rounded-xl p-4 space-y-3">
+      <div>
+        <h2 class="text-sm font-bold text-[var(--foreground,#0f172a)]">Templates by Company Label</h2>
+        <p class="text-xs text-[var(--muted-foreground,#475569)]">One email per label. Pick the label the company has in your sheet.</p>
+      </div>
+      <nav class="flex flex-wrap gap-2" aria-label="Company label navigation" id="label-tab-bar"></nav>
+    </section>
 
     <!-- Main View Container -->
     <main id="main-content" class="space-y-6"></main>
@@ -554,6 +576,164 @@ Founder, Pipeleo`
         }
       ];
 
+      // One single email per company label. Kept apart from SEQUENCES so the two sets never mix.
+      const LABEL_TEMPLATES = [
+        {
+          id: "label-leadgen-linkedin",
+          label: "FIT (LeadGen and LinkedIn)",
+          useFor: "Companies with an open job that points to a need for lead generation and LinkedIn outreach.",
+          mergeVars: ["{{first_name}}", "{{company_name}}", "{{job_title}}", "{{personal_line}}"],
+          sample: { job_title: "Sales Development Representative", personal_line: "Reaching mid-market manufacturers takes a lot of targeted outreach, and it looks like that's exactly what this role is for." },
+          emails: [
+            {
+              subject: "Your {{job_title}} role",
+              body: `Hi {{first_name}},
+
+I saw {{company_name}} is hiring a {{job_title}}, so I looked into what you do. {{personal_line}}
+
+At Pipeleo, we do that outreach for you. We find companies that match your ideal customer, check each one, and contact the right people by email and LinkedIn. You get the interested replies.
+
+We can start while you're still hiring, then keep supporting the new person once they join.
+
+Worth a quick call to see if there's a fit?
+
+Best,
+Chris Lundgren
+Founder, Pipeleo
+pipeleo.com`
+            }
+          ]
+        },
+        {
+          id: "label-leadgen",
+          label: "FIT (LeadGen)",
+          useFor: "Companies with an open job that points to a need for lead generation.",
+          mergeVars: ["{{first_name}}", "{{company_name}}", "{{job_title}}", "{{personal_line}}"],
+          sample: { job_title: "Lead Generation Specialist", personal_line: "Reaching mid-market manufacturers takes a lot of targeted outreach, and it looks like that's exactly what this role is for." },
+          emails: [
+            {
+              subject: "Your {{job_title}} role",
+              body: `Hi {{first_name}},
+
+I saw {{company_name}} is hiring a {{job_title}}, so I looked into what you do. {{personal_line}}
+
+At Pipeleo, we take on the prospecting. We find companies that match your ideal customer, check each one, and reach the right people for you. You get the interested replies.
+
+We can start while you're still hiring, then keep supporting the new person once they join.
+
+Worth a quick call to see if there's a fit?
+
+Best,
+Chris Lundgren
+Founder, Pipeleo
+pipeleo.com`
+            }
+          ]
+        },
+        {
+          id: "label-seo",
+          label: "FIT (SEO)",
+          useFor: "Companies with an open job that points to a need for SEO.",
+          mergeVars: ["{{first_name}}", "{{company_name}}", "{{job_title}}", "{{personal_line}}"],
+          sample: { job_title: "Content and SEO Manager", personal_line: "Manufacturers comparing freight partners often start on Google, and it looks like that's exactly what this role is for." },
+          emails: [
+            {
+              subject: "Your {{job_title}} role",
+              body: `Hi {{first_name}},
+
+I saw {{company_name}} is hiring a {{job_title}}, so I looked into what you do. {{personal_line}}
+
+At Pipeleo, we can help you get found by more of the right buyers on Google, either while you hire or alongside the new person.
+
+I built an 8-figure credit company from zero, marketing included, so I know how much this work matters.
+
+Worth a quick call to see if there's a fit?
+
+Best,
+Chris Lundgren
+Founder, Pipeleo
+pipeleo.com`
+            }
+          ]
+        },
+        {
+          id: "label-leadgen-seo",
+          label: "FIT (LeadGen and SEO)",
+          useFor: "Companies with an open job that points to a need for lead generation and SEO.",
+          mergeVars: ["{{first_name}}", "{{company_name}}", "{{job_title}}", "{{personal_line}}"],
+          sample: { job_title: "Growth Manager", personal_line: "Winning mid-market manufacturers takes both steady outreach and being easy to find, and it looks like this role covers both." },
+          emails: [
+            {
+              subject: "Your {{job_title}} role",
+              body: `Hi {{first_name}},
+
+I saw {{company_name}} is hiring a {{job_title}}, so I looked into what you do. {{personal_line}}
+
+At Pipeleo, we can help with both sides: finding and contacting the right companies for you, and helping more buyers find you on Google.
+
+We can start while you're still hiring, then keep supporting the new person once they join.
+
+Worth a quick call to see if there's a fit?
+
+Best,
+Chris Lundgren
+Founder, Pipeleo
+pipeleo.com`
+            }
+          ]
+        },
+        {
+          id: "label-leadgen-linkedin-seo",
+          label: "FIT (LeadGen, LinkedIn and SEO)",
+          useFor: "Companies with an open job that points to a need for lead generation, LinkedIn outreach and SEO.",
+          mergeVars: ["{{first_name}}", "{{company_name}}", "{{job_title}}", "{{personal_line}}"],
+          sample: { job_title: "Demand Generation Manager", personal_line: "Winning mid-market manufacturers takes both steady outreach and being easy to find, and it looks like this role covers both." },
+          emails: [
+            {
+              subject: "Your {{job_title}} role",
+              body: `Hi {{first_name}},
+
+I saw {{company_name}} is hiring a {{job_title}}, so I looked into what you do. {{personal_line}}
+
+At Pipeleo, we can help with both sides: contacting the right companies for you by email and LinkedIn, and helping more buyers find you on Google.
+
+We can start while you're still hiring, then keep supporting the new person once they join.
+
+Worth a quick call to see if there's a fit?
+
+Best,
+Chris Lundgren
+Founder, Pipeleo
+pipeleo.com`
+            }
+          ]
+        },
+        {
+          id: "label-recruiter",
+          label: "FIT (RECRUITER, NO OPEN JOB)",
+          useFor: "Recruiting companies that fit but have no open job.",
+          mergeVars: ["{{first_name}}", "{{company_name}}", "{{personal_line}}"],
+          sample: { personal_line: "Placing supply chain people with mid-market manufacturers is a specific market to win clients in." },
+          emails: [
+            {
+              subject: "New clients for {{company_name}}",
+              body: `Hi {{first_name}},
+
+I came across {{company_name}} and looked into the work you do. {{personal_line}}
+
+At Pipeleo, we help recruiting firms win new clients. We find companies that match who you want to work with, check each one, and contact the decision makers by email and LinkedIn. You get the interested replies.
+
+Worth a quick call to see if there's a fit?
+
+Best,
+Chris Lundgren
+Founder, Pipeleo
+pipeleo.com`
+            }
+          ]
+        }
+      ];
+
       const CHECKLIST_ITEMS = [
         {
           id: 'variable-format',
@@ -604,12 +784,27 @@ Founder, Pipeleo`
         { id: 'checklist', label: 'Launch Checklist' }
       ];
 
+      function defaultLabelVars() {
+        const out = {};
+        LABEL_TEMPLATES.forEach(function (t) { out[t.id] = Object.assign({}, t.sample); });
+        return out;
+      }
+
+      function activeLabelTemplate() {
+        return LABEL_TEMPLATES.find(function (t) { return t.id === state.activeTab; });
+      }
+
+      function findTemplateSet(id) {
+        return SEQUENCES.concat(LABEL_TEMPLATES).find(function (s) { return s.id === id; });
+      }
+
       let state = {
         activeTab: 'overview',
         mode: 'template', // 'template' | 'preview'
         vars: Object.assign({}, DEFAULT_VARS),
         activePresetId: 'hiring',
         pirrosLoaded: false,
+        labelVars: defaultLabelVars(),
         checked: {}
       };
 
@@ -656,6 +851,11 @@ Founder, Pipeleo`
         out = out.replace(/\{\{company_name\}\}/g, state.vars.company_name || '{{company_name}}');
         out = out.replace(/\{\{industry\}\}/g, state.vars.industry || '{{industry}}');
         out = out.replace(/\{\{sender_first_name\}\}/g, state.vars.sender_first_name || '{{sender_first_name}}');
+        // Resolve label template variables (each label keeps its own sample values)
+        const labelVars = state.labelVars[state.activeTab];
+        if (labelVars) {
+          out = out.replace(/\{\{(job_title|personal_line)\}\}/g, function (token, key) { return labelVars[key] || token; });
+        }
         return out;
       }
 
@@ -740,6 +940,27 @@ Founder, Pipeleo`
         document.getElementById('input-first-sentence').value = state.vars.first_sentence;
         document.getElementById('input-target-singular').value = state.vars.target_buyer_singular;
         document.getElementById('input-target-plural').value = state.vars.target_buyers_plural;
+        const labelVars = state.labelVars[state.activeTab] || {};
+        document.getElementById('input-job-title').value = labelVars.job_title || '';
+        document.getElementById('input-personal-line').value = labelVars.personal_line || '';
+      }
+
+      function renderLabelTabs() {
+        const active = activeLabelTemplate();
+        document.getElementById('cadence-badge').classList.toggle('hidden', !!active);
+        document.getElementById('rules-strip').classList.toggle('hidden', !!active);
+        document.getElementById('preview-label-controls').classList.toggle('hidden', !active);
+        document.getElementById('input-job-title').parentElement.classList.toggle('hidden', !!active && !('job_title' in active.sample));
+        ['input-industry', 'input-sender-name'].forEach(function (id) {
+          document.getElementById(id).parentElement.classList.toggle('hidden', !!active);
+        });
+        document.getElementById('label-tab-bar').innerHTML = LABEL_TEMPLATES.map(function (t) {
+          return '<button type="button" data-action="switch-tab" data-tab="' + t.id + '" class="px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ' +
+            (t === active
+              ? 'bg-[var(--success,#059669)] text-[var(--primary-foreground,#ffffff)] border-[var(--success,#059669)]'
+              : 'bg-[var(--card,#ffffff)] text-[var(--foreground,#0f172a)] border-[var(--card-border,#e2e8f0)] hover:bg-[var(--content,#f1f5f9)]') +
+            '">' + escapeHtml(t.label) + '</button>';
+        }).join('');
       }
 
       function renderModeButtons() {
@@ -1012,6 +1233,40 @@ Founder, Pipeleo`
         `;
       }
 
+      function renderLabelTemplate(t) {
+        const email = t.emails[0];
+        const subject = resolveText(email.subject);
+        const body = resolveText(email.body);
+        const toHtml = state.mode === 'template' ? formatWithHighlightedTokens : escapeHtml;
+
+        return `
+          <article class="bg-[var(--card,#ffffff)] border border-[var(--card-border,#e2e8f0)] rounded-xl overflow-hidden">
+            <div class="px-5 py-4 bg-[var(--content,#f1f5f9)] border-b border-[var(--border,#e2e8f0)] flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="text-xs font-semibold text-[var(--muted-foreground,#475569)]">Company label</div>
+                <h2 class="inline-flex items-center px-3 py-1 rounded-md text-base font-bold bg-[var(--success,#059669)] text-[var(--primary-foreground,#ffffff)]">${escapeHtml(t.label)}</h2>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground,#475569)]"><strong class="text-[var(--foreground,#0f172a)]">Use for:</strong> ${escapeHtml(t.useFor)}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-action="copy-subject" data-seq="${t.id}" data-idx="0" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--card,#ffffff)] text-[var(--foreground,#0f172a)] border border-[var(--border,#e2e8f0)] hover:border-[var(--primary,#2563eb)] cursor-pointer transition-colors">Copy Subject</button>
+                <button type="button" data-action="copy-body" data-seq="${t.id}" data-idx="0" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--card,#ffffff)] text-[var(--foreground,#0f172a)] border border-[var(--border,#e2e8f0)] hover:border-[var(--primary,#2563eb)] cursor-pointer transition-colors">Copy Body</button>
+                <button type="button" data-action="copy-all" data-seq="${t.id}" data-idx="0" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary,#2563eb)] text-[var(--primary-foreground,#ffffff)] hover:opacity-90 cursor-pointer transition-opacity">Copy All</button>
+              </div>
+            </div>
+            <div class="p-5 space-y-4">
+              <div class="pb-3 border-b border-[var(--border,#e2e8f0)] flex flex-wrap items-baseline gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground,#475569)]">Subject:</span>
+                <span class="text-sm font-semibold text-[var(--foreground,#0f172a)]">${toHtml(subject)}</span>
+              </div>
+              <div class="whitespace-pre-wrap text-sm leading-relaxed text-[var(--foreground,#0f172a)]">${toHtml(body)}</div>
+            </div>
+            <div class="px-5 py-3 border-t border-[var(--border,#e2e8f0)] flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground,#475569)]">
+              <span class="font-semibold">Merge variables:</span> ${formatWithHighlightedTokens(t.mergeVars.join(' '))}
+            </div>
+          </article>
+        `;
+      }
+
       function renderChecklist() {
         const completedCount = CHECKLIST_ITEMS.filter(function (item) { return !!state.checked[item.id]; }).length;
         const pct = Math.round((completedCount / CHECKLIST_ITEMS.length) * 100);
@@ -1065,11 +1320,14 @@ Founder, Pipeleo`
       function render() {
         renderModeButtons();
         renderTabs();
+        renderLabelTabs();
         const main = document.getElementById('main-content');
         if (state.activeTab === 'overview') {
           main.innerHTML = renderOverview();
         } else if (state.activeTab === 'checklist') {
           main.innerHTML = renderChecklist();
+        } else if (activeLabelTemplate()) {
+          main.innerHTML = renderLabelTemplate(activeLabelTemplate());
         } else {
           const seq = SEQUENCES.find(function (s) { return s.id === state.activeTab; });
           main.innerHTML = seq ? renderSequence(seq) : renderOverview();
@@ -1088,6 +1346,7 @@ Founder, Pipeleo`
 
       document.getElementById('btn-reset-vars').addEventListener('click', function () {
         state.vars = Object.assign({}, DEFAULT_VARS);
+        state.labelVars = defaultLabelVars();
         state.activePresetId = 'hiring';
         state.pirrosLoaded = false;
         syncInputs();
@@ -1117,6 +1376,17 @@ Founder, Pipeleo`
       bindInput('input-target-singular', 'target_buyer_singular');
       bindInput('input-target-plural', 'target_buyers_plural');
 
+      function bindLabelInput(id, key) {
+        document.getElementById(id).addEventListener('input', function (e) {
+          const labelVars = state.labelVars[state.activeTab];
+          if (!labelVars) return;
+          labelVars[key] = e.target.value;
+          render();
+        });
+      }
+      bindLabelInput('input-job-title', 'job_title');
+      bindLabelInput('input-personal-line', 'personal_line');
+
       // Delegated click / change handlers
       document.addEventListener('click', function (e) {
         const target = e.target.closest('[data-action]');
@@ -1125,6 +1395,7 @@ Founder, Pipeleo`
 
         if (action === 'switch-tab') {
           state.activeTab = target.getAttribute('data-tab');
+          syncInputs();
           render();
           return;
         }
@@ -1162,7 +1433,7 @@ Founder, Pipeleo`
         if (action === 'copy-subject' || action === 'copy-body' || action === 'copy-all') {
           const seqId = target.getAttribute('data-seq');
           const idx = parseInt(target.getAttribute('data-idx'), 10);
-          const seq = SEQUENCES.find(function (s) { return s.id === seqId; });
+          const seq = findTemplateSet(seqId);
           if (!seq || !seq.emails[idx]) return;
           const email = seq.emails[idx];
           const subj = resolveText(email.subject);
